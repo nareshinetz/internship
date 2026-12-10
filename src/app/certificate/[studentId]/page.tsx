@@ -26,6 +26,9 @@ export default function CertificatePage() {
   const type = search.get("type") === "course" ? "course" : "internship";
   const keyan = search.get("company") === "keyan";
   const program = search.get("program")?.trim().slice(0, 100) || student.domain || "—";
+  const fromYear = search.get("from")?.slice(0, 4);
+  const toYear = search.get("to")?.slice(0, 4);
+  const years = fromYear && toYear ? (fromYear === toYear ? fromYear : `${fromYear} – ${toYear.slice(2)}`) : "";
   const formatDate = (value: string | null) => value && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`).toLocaleDateString("en-IN", { day: "2-digit", month: "long", year: "numeric", timeZone: "UTC" }) : "—";
   return <main className="certificate-screen">
     <style jsx global>{`
@@ -40,12 +43,12 @@ export default function CertificatePage() {
       .certificate-completed{font-size:20px;margin:11px 0 9px}.certificate-domain{position:relative;display:flex;align-items:center;justify-content:center;padding:5px 30px;font-weight:bold;line-height:1.1;text-transform:uppercase;width:max-content;min-width:360px;max-width:720px;min-height:46px;white-space:nowrap}.certificate-domain svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
       .certificate-dates{color:#b08130;font-size:20px;font-weight:bold;margin:10px 0 0}.certificate-description{max-width:700px;font-size:18px;line-height:1.3;font-style:italic;margin:14px 0 0}
       .certificate-footer{margin-top:auto;width:78%;display:flex;justify-content:space-between;align-items:end;gap:24px}.certificate-signature{width:255px}.certificate-signature-images{display:flex;align-items:center;justify-content:center;gap:5px}.certificate-signature-images img:first-child{width:150px;height:62px;object-fit:contain}.certificate-signature-images img:last-child{width:68px;height:68px;object-fit:contain}.certificate-signature-line{border-top:1px solid #b88936;padding-top:5px;font-weight:bold;font-size:16px}.certificate-founder{font:12px Arial,sans-serif;letter-spacing:.2em;margin-top:4px}
-      .keyan-content{position:absolute;left:39%;top:18%;width:49%;color:#111;font-family:Arial,sans-serif}.keyan-title{font:36px/1.12 Georgia,serif;text-transform:uppercase;margin:0 0 22px;max-width:390px}.keyan-intro{font-size:16px;letter-spacing:.03em;margin:0 0 34px}.keyan-name{font:30px/1.15 Georgia,serif;text-transform:uppercase;border-bottom:1px solid #555;padding:0 8px 6px;overflow-wrap:anywhere}.keyan-description{font-size:16px;line-height:1.45;letter-spacing:.02em;margin:24px 0 0}.keyan-founder{position:absolute;left:74%;top:80%;width:18%;text-align:center;color:#111;font:bold 16px/1.1 Georgia,serif}.keyan-year{position:absolute;left:80.5%;top:27.2%;width:5%;text-align:center;color:#8d6717;font:bold 13px Arial,sans-serif}
+      .keyan-art{inset:-2.8%;width:105.6%;height:105.6%}.keyan-content{position:absolute;left:39%;top:21%;width:49%;color:#17211c;font-family:'Trebuchet MS',Arial,sans-serif}.keyan-title{font:36px/1.15 'Palatino Linotype',Palatino,serif;text-transform:uppercase;margin:0 0 24px;max-width:390px}.keyan-intro{font-size:16px;letter-spacing:.03em;margin:0 0 34px}.keyan-name{font:30px/1.15 'Palatino Linotype',Palatino,serif;text-transform:uppercase;border-bottom:1px solid #68766e;padding:0 8px 6px;overflow-wrap:anywhere}.keyan-description{font-size:16px;line-height:1.55;letter-spacing:.01em;margin:26px 0 0}.keyan-founder{position:absolute;left:75%;top:81%;width:18%;text-align:center;color:#111;font:bold 16px/1.1 Georgia,serif}.keyan-year{position:absolute;left:80%;top:26%;width:6%;text-align:center;color:#8d6717;font:bold 12px Arial,sans-serif}
       @media print{@page{size:A4 landscape;margin:0}body{margin:0!important;background:white!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}body>*{visibility:hidden}body:has(#certificate-canvas) #certificate-canvas,body:has(#certificate-canvas) #certificate-canvas *{visibility:visible}.certificate-screen{padding:0;background:white;display:block}.certificate-actions{display:none}.certificate-viewport{overflow:visible;display:block}#certificate-canvas{position:absolute;top:0;left:0;box-shadow:none;transform-origin:top left;transform:scale(1.02);width:1100px;height:778px}}
     `}</style>
     <div className="certificate-actions"><Link href="/admin" className="inline-flex items-center gap-2"><ArrowLeft size={16} /> Admin dashboard</Link><button type="button" onClick={() => window.print()} className="inline-flex items-center gap-2 rounded-lg bg-amber-600 px-4 py-2 text-white hover:bg-amber-700"><Download size={16} /> Print / Save PDF</button></div>
     <div className="certificate-viewport"><article id="certificate-canvas" className="certificate-paper">
-      <img src={keyan ? "/certificate/keyan.png" : "/certificate/iNetz_Blank_Certificate_Template.png"} alt="" className="certificate-art" />
+      <img src={keyan ? "/certificate/keyan.png" : "/certificate/iNetz_Blank_Certificate_Template.png"} alt="" className={`certificate-art${keyan ? " keyan-art" : ""}`} />
       {keyan ? <>
         <div className="keyan-content">
           <h1 className="keyan-title">Certificate of {type === "course" ? "course completion" : "internship"}</h1>
@@ -53,7 +56,7 @@ export default function CertificatePage() {
           <div className="keyan-name">{student.name || "—"}</div>
           <p className="keyan-description">for completing the {type === "course" ? "course" : "internship"} training on <strong>{program}</strong> during the period from <strong>{formatDate(search.get("from"))} to {formatDate(search.get("to"))}</strong>. Their conduct and performance were found to be satisfactory.</p>
         </div>
-        {search.get("from") && search.get("to") && <div className="keyan-year">{search.get("from")?.slice(0, 4)}–{search.get("to")?.slice(2, 4)}</div>}
+        {years && <div className="keyan-year">{years}</div>}
         <div className="keyan-founder">C. Senthil Kumar<br />CEO &amp; FOUNDER</div>
       </> : <div className="certificate-content">
         <p className="certificate-subtitle">OF {type === "course" ? "COURSE COMPLETION" : "INTERNSHIP"}</p>
