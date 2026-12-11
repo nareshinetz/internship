@@ -280,7 +280,7 @@ export default function CeoOverviewTab() {
                 ].map(({ label, value, tone }) => <div key={label} className={`rounded-xl border border-slate-200 px-4 py-3 ${tone}`}><p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p><p className="mt-1 text-lg font-bold tabular-nums">{money(value)}</p></div>)}
                 {selectedDuration === "activeStudents" && <p className="text-xs text-slate-500 sm:col-span-3">Totals reflect the most recent active enrollment shown for each student.</p>}
               </div>}
-              {durationError ? <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{durationError}</span><button type="button" onClick={() => setDurationRefresh((value) => value + 1)} className="font-semibold underline">Retry</button></div> : <StudentTable students={durationStudents} loading={durationLoading} onOpenEditModal={setSelectedStudent} showJoiningDate showAdmissionDate />}
+              {durationError ? <div role="alert" className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700"><span>{durationError}</span><button type="button" onClick={() => setDurationRefresh((value) => value + 1)} className="font-semibold underline">Retry</button></div> : <StudentTable students={durationStudents} loading={durationLoading} onOpenEditModal={setSelectedStudent} showJoiningDate={selectedDuration !== "todayAdmissions"} showAdmissionDate />}
               {!durationError && <div className="mt-3"><StudentPagination page={durationPage} totalPages={durationPages} onPageChange={setDurationPage} /></div>}
             </div>
           </div>
